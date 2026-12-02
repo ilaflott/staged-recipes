@@ -1,0 +1,63 @@
+schema_version: 1
+
+context:
+  version: "0.0.1"
+  python_min: "3.10"
+  commit: 9ea9a9e7b577e855d4d8c231461a5cdea5b56774
+
+package:
+  name: analysis_scripts
+  version: ${{ version }}
+
+source:
+  url: https://github.com/NOAA-GFDL/analysis-scripts/archive/${{ commit }}.tar.gz
+  sha256: 80f83c6f502df7ae741858e017f4a107fca2ebbb2426859a8702bd545b9c973e
+
+build:
+  number: 0
+  noarch: python
+  script: python -m pip install ./core/analysis_scripts --no-deps --no-build-isolation -vv
+
+requirements:
+  host:
+    - python ${{ python_min }}.*
+    - pip
+    - setuptools >=40.9.0
+  run:
+    - python >=${{ python_min }}
+    - pytest
+
+tests:
+  - python:
+      imports:
+        - analysis_scripts
+        - analysis_scripts.base_class
+        - analysis_scripts.env_tool
+        - analysis_scripts.plugins
+      pip_check: true
+      python_version: ${{ python_min }}.*
+  - script:
+      - python -m pytest -v core/analysis_scripts/tests/test_base_class.py core/analysis_scripts/tests/test_plugins.py core/analysis_scripts/tests/test_env_tool.py::test_create_env
+    requirements:
+      run:
+        - python ${{ python_min }}.*
+    files:
+      source:
+        - core/analysis_scripts/tests/
+
+about:
+  homepage: https://github.com/NOAA-GFDL/analysis-scripts
+  summary: Flexible Runtime Environment analysis framework for GFDL model output
+  description: |
+    The core analysis_scripts package provides a base class and plugin discovery
+    and execution helpers for custom analyses of GFDL model output, along with
+    virtual environment management. This package does not include figure_tools
+    or the user-analysis-scripts plugins from the upstream repository.
+  # Upstream has not supplied a license grant or file; resolve before submission.
+  license: LicenseRef-Unknown
+  documentation: https://github.com/NOAA-GFDL/analysis-scripts/blob/main/core/analysis_scripts/README.md
+  repository: https://github.com/NOAA-GFDL/analysis-scripts
+
+extra:
+  recipe-maintainers:
+    - ilaflott
